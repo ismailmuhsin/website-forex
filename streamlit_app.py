@@ -6,7 +6,7 @@ st.set_page_config(page_title="XAUUSD — Analisa & Scalping", layout="wide")
 st.title("📊 XAUUSD — Analisa & Posisi Entri")
 
 # === MENU PILIHAN ===
-menu = st.sidebar.radio("Pilih Halaman", ["📈 Analisa Harga", "📚 Teori Scalping"])
+menu = st.sidebar.radio("Pilih Halaman", ["📈 Analisa Harga", "📚 Teori Scalping", "🖼️ Unggah Grafik Sendiri"])
 
 # === HALAMAN 1: ANALISA HARGA ===
 if menu == "📈 Analisa Harga":
@@ -139,19 +139,35 @@ else:
     3. Harga bergerak ke bawah
     → **Masuk → Pasang Stop Loss kecil → Tutup saat untung**
     """)
+# === HALAMAN 3: UNGGAH GRAFIK SENDIRI ===
+else:
+    st.header("🖼️ Unggah Grafik Candlestick Sendiri")
+    st.write("Unggah foto grafik kamu, lalu catat harga Entri, TP, dan SL!")
 
-    st.subheader("⚠️ Risiko & Aturan Emas")
-    st.warning("""
-    ❌ Jangan scalping kalau baru belajar — butuh latihan di akun DEMO dulu
-    ❌ Sering masuk-keluar = biaya transaksi lebih banyak
-    ❌ Jangan balas dendam kalau rugi — itu jebakan besar
+    from PIL import Image
+    unggah = st.file_uploader("Pilih foto grafik", type=["jpg", "jpeg", "png"])
 
-    ✅ **Aturan Emas:**
-    1. Selalu pakai Stop Loss
-    2. Ambil untung cepat, jangan serakah
-    3. Kalau ragu → TUNGGU
-    4. Maksimal 2–3 kali sehari, jangan berlebihan
-    5. Akun DEMO dulu sebelum uang asli
-    """)
+    if unggah is not None:
+        gambar = Image.open(unggah)
+        st.image(gambar, caption="Grafik kamu", use_column_width=True)
 
-    st.info("💡 Scalping butuh fokus penuh. Mulai dari M15 dulu, pelan-pelan turun ke M5. Semangat! 💪")
+        st.subheader("✏️ Catat Rencana Trading")
+        jenis_posisi = st.radio("Jenis Posisi", ["🟢 BUY", "🔴 SELL"])
+        harga_entri = st.number_input("Harga Entri", value=2400.00, step=0.01)
+        harga_tp = st.number_input("Harga TP (Take Profit)", value=2410.00, step=0.01)
+        harga_sl = st.number_input("Harga SL (Stop Loss)", value=2390.00, step=0.01)
+
+        jarak_tp = abs(harga_tp - harga_entri)
+        jarak_sl = abs(harga_entri - harga_sl)
+
+        st.subheader("📊 Ringkasan")
+        st.write(f"**Posisi:** {jenis_posisi}")
+        st.write(f"**Entri:** ${harga_entri:.2f}")
+        st.write(f"**TP:** ${harga_tp:.2f}  |  Jarak TP = {jarak_tp:.2f}")
+        st.write(f"**SL:** ${harga_sl:.2f}  |  Jarak SL = {jarak_sl:.2f}")
+
+        if jarak_tp >= jarak_sl:
+            st.success("✅ Rasio Risk/Reward bagus!")
+        else:
+            st.warning("⚠️ Rasio Risk/Reward kurang bagus, sebaiknya periksa kembali!")
+    
