@@ -1,20 +1,23 @@
 import streamlit as st
 import plotly.graph_objects as go
 import pandas as pd
+import numpy as np
+from PIL import Image
 
-st.set_page_config(page_title="XAUUSD — Analisa & Scalping", layout="wide")
-st.title("📊 XAUUSD — Analisa & Posisi Entri")
+st.set_page_config(page_title="XAUUSD – Analisa & Scalping", layout="wide")
+st.title("📊 XAUUSD – Analisa & Posisi Entri")
 
 # === MENU PILIHAN ===
-menu = st.sidebar.radio("Pilih Halaman", ["📈 Analisa Harga", "📚 Teori Scalping", "🖼️ Unggah Grafik Sendiri"])
+menu = st.sidebar.radio("Pilih Halaman",
+    ["📈 Analisa Harga",
+     "📚 Teori Scalping",
+     "🖼️ Unggah Grafik Sendiri"])
 
 # === HALAMAN 1: ANALISA HARGA ===
 if menu == "📈 Analisa Harga":
     st.info("ℹ️ Data contoh untuk latihan")
 
-    # Buat data contoh
     tanggal = pd.date_range(end=pd.Timestamp.today(), periods=60)
-    import numpy as np
     np.random.seed(42)
     harga = 2500 + np.cumsum(np.random.randn(60) * 8)
 
@@ -27,7 +30,6 @@ if menu == "📈 Analisa Harga":
     })
     df.set_index('Date', inplace=True)
 
-    # Hitung RSI
     def hitung_rsi(data, periode=14):
         delta = data['Close'].diff()
         gain = delta.where(delta > 0, 0)
@@ -40,13 +42,11 @@ if menu == "📈 Analisa Harga":
     df['RSI'] = hitung_rsi(df)
     df = df.dropna()
 
-    # Data terbaru
     harga_sekarang = df['Close'].iloc[-1]
     rsi_sekarang = df['RSI'].iloc[-1]
     harga_tertinggi = df['High'].tail(20).max()
     harga_terendah = df['Low'].tail(20).min()
 
-    # Saran Posisi
     st.subheader("🎯 Saran Posisi Entri")
     if rsi_sekarang < 30 and harga_sekarang <= harga_terendah * 1.01:
         posisi = "🟢 **BELI / BUY**"
@@ -69,7 +69,6 @@ if menu == "📈 Analisa Harga":
     with col3:
         st.metric("📊 Rentang 20 Hari", f"${harga_terendah:.2f} — ${harga_tertinggi:.2f}")
 
-    # Grafik Harga
     st.subheader("📉 Grafik Harga")
     fig = go.Figure()
     fig.add_trace(go.Candlestick(
@@ -79,7 +78,6 @@ if menu == "📈 Analisa Harga":
     fig.update_layout(xaxis_rangeslider_visible=False)
     st.plotly_chart(fig, use_container_width=True)
 
-    # Grafik RSI
     st.subheader("📊 Indikator RSI")
     fig_rsi = go.Figure()
     fig_rsi.add_trace(go.Scatter(x=df.index, y=df['RSI'], name="RSI", line=dict(color='gold', width=2)))
@@ -90,7 +88,7 @@ if menu == "📈 Analisa Harga":
     st.warning("⚠️ Catatan: Data contoh untuk latihan. Bukan sinyal trading nyata.")
 
 # === HALAMAN 2: TEORI SCALPING ===
-else:
+elif menu == "📚 Teori Scalping":
     st.header("📚 TEORI SCALPING")
 
     st.subheader("🔹 Apa Itu Scalping?")
@@ -139,12 +137,28 @@ else:
     3. Harga bergerak ke bawah
     → **Masuk → Pasang Stop Loss kecil → Tutup saat untung**
     """)
+
+    st.subheader("⚠️ Risiko & Aturan Emas")
+    st.warning("""
+    ❌ Jangan scalping kalau baru belajar — butuh latihan di akun DEMO dulu
+    ❌ Sering masuk-keluar = biaya transaksi lebih banyak
+    ❌ Jangan balas dendam kalau rugi — itu jebakan besar
+
+    ✅ **Aturan Emas:**
+    1. Selalu pakai Stop Loss
+    2. Ambil untung cepat, jangan serakah
+    3. Kalau ragu → TUNGGU
+    4. Maksimal 2–3 kali sehari, jangan berlebihan
+    5. Akun DEMO dulu sebelum uang asli
+    """)
+
+    st.info("💡 Scalping butuh fokus penuh. Mulai dari M15 dulu, pelan-pelan turun ke M5. Semangat! 💪")
+
 # === HALAMAN 3: UNGGAH GRAFIK SENDIRI ===
-else:
+elif menu == "🖼️ Unggah Grafik Sendiri":
     st.header("🖼️ Unggah Grafik Candlestick Sendiri")
     st.write("Unggah foto grafik kamu, lalu catat harga Entri, TP, dan SL!")
 
-    from PIL import Image
     unggah = st.file_uploader("Pilih foto grafik", type=["jpg", "jpeg", "png"])
 
     if unggah is not None:
@@ -170,4 +184,3 @@ else:
             st.success("✅ Rasio Risk/Reward bagus!")
         else:
             st.warning("⚠️ Rasio Risk/Reward kurang bagus, sebaiknya periksa kembali!")
-    
