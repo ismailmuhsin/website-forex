@@ -155,25 +155,25 @@ elif menu == "📚 Teori Scalping":
 
     st.info("💡 Scalping butuh fokus penuh. Mulai dari M15 dulu, pelan-pelan turun ke M5. Semangat! 💪")
 
-# === HALAMAN 3: UNGGAH GRAFIK SENDIRI (DENGAN HARGA OTOMATIS) ===
+# === HALAMAN 3: UNGGAH GRAFIK SENDIRI ===
 elif menu == "🖼️ Unggah Grafik Sendiri":
     st.header("🖼️ Unggah Grafik Candlestick Sendiri")
 
-    # === AMBIL HARGA REAL OTOMATIS ===
+    # === AMBIL HARGA XAUUSD SPOT ===
     st.subheader("💰 Harga Terkini XAUUSD")
     try:
-        emas = yf.Ticker("GC=F")
-        data_harga = emas.history(period='1d')
+        emas = yf.Ticker("XAUUSD=X")
+        data_harga = emas.history(period='2d')
         harga_sekarang_real = round(data_harga['Close'].iloc[-1], 2)
         st.info(f"Harga saat ini: **$ {harga_sekarang_real}**")
         pakai_harga_real = st.checkbox("✅ Pakai harga di atas sebagai Harga Entri")
         if pakai_harga_real:
             harga_default = harga_sekarang_real
         else:
-            harga_default = 2400.00
+            harga_default = 3700.00
     except:
-        st.warning("⚠️ Tidak bisa ambil harga terbaru. Periksa koneksi internet.")
-        harga_default = 2400.00
+        st.warning("⚠️ Tidak bisa ambil harga terbaru. Silakan ketik manual dari grafik kamu.")
+        harga_default = 3700.00
 
     st.write("---")
     st.subheader("📸 Unggah Foto Grafik")
@@ -189,8 +189,12 @@ elif menu == "🖼️ Unggah Grafik Sendiri":
     st.subheader("✏️ Catat Rencana Trading")
     jenis_posisi = st.radio("Jenis Posisi", ["🟢 BUY", "🔴 SELL"])
     harga_entri = st.number_input("Harga Entri", value=harga_default, step=0.01)
-    harga_tp = st.number_input("Harga TP (Take Profit)", value=harga_default + 10.00 if jenis_posisi == "🟢 BUY" else harga_default - 10.00, step=0.01)
-    harga_sl = st.number_input("Harga SL (Stop Loss)", value=harga_default - 10.00 if jenis_posisi == "🟢 BUY" else harga_default + 10.00, step=0.01)
+    harga_tp = st.number_input("Harga TP (Take Profit)", 
+        value=round(harga_default + 10.00, 2) if jenis_posisi == "🟢 BUY" else round(harga_default - 10.00, 2), 
+        step=0.01)
+    harga_sl = st.number_input("Harga SL (Stop Loss)", 
+        value=round(harga_default - 10.00, 2) if jenis_posisi == "🟢 BUY" else round(harga_default + 10.00, 2), 
+        step=0.01)
 
     jarak_tp = abs(harga_tp - harga_entri)
     jarak_sl = abs(harga_entri - harga_sl)
